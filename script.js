@@ -94,6 +94,11 @@ videoURL.addEventListener("keydown", function(event) {
 // VIDEO FILE DOWNLOADER
 // ========================================
 
+
+// ========================================
+// VIDEO FILE DOWNLOADER
+// ========================================
+
 const downloadButton =
   document.getElementById("downloadButton");
 
@@ -103,8 +108,7 @@ const downloadURL =
 const downloadError =
   document.getElementById("downloadError");
 
-// Download supplied video URL
-async function downloadVideo() {
+function downloadVideo() {
   const value = downloadURL.value.trim();
 
   downloadError.textContent = "";
@@ -112,7 +116,6 @@ async function downloadVideo() {
   if (!value) {
     downloadError.textContent =
       "Please enter a video URL.";
-
     return;
   }
 
@@ -123,53 +126,28 @@ async function downloadVideo() {
       throw new Error("Invalid URL");
     }
 
-    downloadButton.disabled = true;
-    downloadButton.textContent = "Downloading...";
-
-    // Fetch the supplied video file.
-    const response = await fetch(url.href);
-
-    if (!response.ok) {
-      throw new Error("Download failed");
-    }
-
-    // Convert response into a downloadable file.
-    const blob = await response.blob();
-
-    const blobURL = URL.createObjectURL(blob);
-
-    // Create temporary download link.
+    // Open the direct file URL.
     const link = document.createElement("a");
 
-    link.href = blobURL;
-    link.download =
-      url.pathname.split("/").pop() || "video";
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    // Suggest downloading instead of opening.
+    link.download = "";
 
     document.body.appendChild(link);
-
     link.click();
-
-    // Clean up.
     document.body.removeChild(link);
 
-    setTimeout(function() {
-      URL.revokeObjectURL(blobURL);
-    }, 1000);
-
-  } catch (err) {
+  } catch {
     downloadError.textContent =
-      "Download failed. The video host may block downloads or cross-origin requests.";
-
-  } finally {
-    downloadButton.disabled = false;
-    downloadButton.textContent = "Download Video";
+      "Please enter a valid HTTPS video URL.";
   }
 }
 
-// Download button click
 downloadButton.addEventListener("click", downloadVideo);
 
-// Enter key
 downloadURL.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
     downloadVideo();
