@@ -79,6 +79,8 @@ videoURL.addEventListener("keydown", function(event) {
 
 // Authorized video file links
 
+// Video file downloads
+
 const downloadButton =
   document.getElementById("downloadButton");
 
@@ -94,12 +96,27 @@ downloadButton.addEventListener("click", function() {
   try {
     const url = new URL(value);
 
-    if (
-      url.protocol !== "https:" ||
-      !url.pathname.toLowerCase().match(/\.(mp4|webm|mov)$/)
-    ) {
+    if (url.protocol !== "https:") {
       throw new Error("Invalid URL");
     }
+
+    const link = document.createElement("a");
+    link.href = url.href;
+    link.download = "";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    downloadError.textContent = "";
+
+  } catch {
+    downloadError.textContent =
+      "Please enter a valid HTTPS video URL.";
+  }
+});
 
     // Open the supplied file in a separate tab.
     window.open(url.href, "_blank", "noopener,noreferrer");
