@@ -1,4 +1,8 @@
 
+// ========================================
+// YOUTUBE VIDEO PREVIEW
+// ========================================
+
 const videoURL = document.getElementById("videoURL");
 const findButton = document.getElementById("findButton");
 const error = document.getElementById("error");
@@ -6,6 +10,7 @@ const previewSection = document.getElementById("previewSection");
 const videoFrame = document.getElementById("videoFrame");
 const youtubeLink = document.getElementById("youtubeLink");
 
+// Extract and validate YouTube video ID
 function getVideoID(value) {
   try {
     const url = new URL(value);
@@ -14,13 +19,15 @@ function getVideoID(value) {
     let id = null;
 
     if (host === "youtu.be") {
-      id = url.pathname.slice(1);
+      id = url.pathname.split("/")[1];
     } else if (
-      host === "youtube.com" ||
-      host === "www.youtube.com" ||
-      host === "m.youtube.com" ||
-      host === "youtube-nocookie.com" ||
-      host === "www.youtube-nocookie.com"
+      [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtube-nocookie.com",
+        "www.youtube-nocookie.com"
+      ].includes(host)
     ) {
       if (url.pathname === "/watch") {
         id = url.searchParams.get("v");
@@ -28,6 +35,7 @@ function getVideoID(value) {
         const match = url.pathname.match(
           /^\/(?:embed|shorts)\/([^/?]+)/
         );
+
         id = match ? match[1] : null;
       }
     }
@@ -41,6 +49,7 @@ function getVideoID(value) {
   }
 }
 
+// Find and display YouTube video
 function findVideo() {
   const id = getVideoID(videoURL.value.trim());
 
@@ -50,6 +59,7 @@ function findVideo() {
 
     previewSection.classList.add("hidden");
     videoFrame.src = "";
+
     return;
   }
 
@@ -69,17 +79,20 @@ function findVideo() {
   });
 }
 
+// Button click
 findButton.addEventListener("click", findVideo);
 
+// Enter key
 videoURL.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
     findVideo();
   }
 });
 
-// Authorized video file links
 
-// Video file downloads
+// ========================================
+// VIDEO FILE DOWNLOADER
+// ========================================
 
 const downloadButton =
   document.getElementById("downloadButton");
@@ -90,8 +103,18 @@ const downloadURL =
 const downloadError =
   document.getElementById("downloadError");
 
-downloadButton.addEventListener("click", function() {
+// Download supplied video URL
+async function downloadVideo() {
   const value = downloadURL.value.trim();
+
+  downloadError.textContent = "";
+
+  if (!value) {
+    downloadError.textContent =
+      "Please enter a video URL.";
+
+    return;
+  }
 
   try {
     const url = new URL(value);
@@ -100,32 +123,55 @@ downloadButton.addEventListener("click", function() {
       throw new Error("Invalid URL");
     }
 
+    downloadButton.disabled = true;
+    downloadButton.textContent = "Downloading...";
+
+    // Fetch the supplied video file.
+    const response = await fetch(url.href);
+
+    if (!response.ok) {
+      throw new Error("Download failed");
+    }
+
+    // Convert response into a downloadable file.
+    const blob = await response.blob();
+
+    const blobURL = URL.createObjectURL(blob);
+
+    // Create temporary download link.
     const link = document.createElement("a");
-    link.href = url.href;
-    link.download = "";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+
+    link.href = blobURL;
+    link.download =
+      url.pathname.split("/").pop() || "video";
 
     document.body.appendChild(link);
+
     link.click();
+
+    // Clean up.
     document.body.removeChild(link);
 
-    downloadError.textContent = "";
+    setTimeout(function() {
+      URL.revokeObjectURL(blobURL);
+    }, 1000);
 
-  } catch {
+  } catch (err) {
     downloadError.textContent =
-      "Please enter a valid HTTPS video URL.";
+      "Download failed. The video host may block downloads or cross-origin requests.";
+
+  } finally {
+    downloadButton.disabled = false;
+    downloadButton.textContent = "Download Video";
+  }
+}
+
+// Download button click
+downloadButton.addEventListener("click", downloadVideo);
+
+// Enter key
+downloadURL.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    downloadVideo();
   }
 });
-
-    // Open the supplied file in a separate tab.
-    window.open(url.href, "_blank", "noopener,noreferrer");
-
-    downloadError.textContent = "";
-
-  } catch {
-    downloadError.textContent =
-      "Please enter a valid HTTPS video file URL ending in .mp4, .webm, or .mov.";
-  }
-});
-
