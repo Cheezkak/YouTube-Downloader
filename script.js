@@ -89,60 +89,58 @@ videoURL.addEventListener("keydown", function(event) {
   }
 });
 
+const downloadButton = document.getElementById("downloadButton");
+const downloadURL = document.getElementById("downloadURL");
+const downloadError = document.getElementById("downloadError");
 
-// ========================================
-// VIDEO FILE DOWNLOADER
-// ========================================
-
-
-// ========================================
-// VIDEO FILE DOWNLOADER
-// ========================================
-
-const downloadButton =
-  document.getElementById("downloadButton");
-
-const downloadURL =
-  document.getElementById("downloadURL");
-
-const downloadError =
-  document.getElementById("downloadError");
-
-function downloadVideo() {
+async function downloadVideo() {
   const value = downloadURL.value.trim();
 
   downloadError.textContent = "";
 
-  if (!value) {
+  const id = getVideoID(value);
+
+  if (!id) {
     downloadError.textContent =
-      "Please enter a video URL.";
+      "Please enter a valid YouTube URL.";
     return;
   }
 
-  try {
-    const url = new URL(value);
+  downloadButton.disabled = true;
+  downloadButton.textContent = "Processing...";
 
-    if (url.protocol !== "https:") {
-      throw new Error("Invalid URL");
+  try {
+    const response = await fetch("/api/download", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ videoId: id })
+    });
+
+    if (!response.ok) {
+      throw new Error("Download failed.");
     }
 
-    // Open the direct file URL.
+    const blob = await response.blob();
+    const blobURL = URL.createObjectURL(blob);
+
     const link = document.createElement("a");
-
-    link.href = url.href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    // Suggest downloading instead of opening.
-    link.download = "";
+    link.href = blobURL;
+    link.download = id + ".mp4";
 
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    link.remove();
 
-  } catch {
+    URL.revokeObjectURL(blobURL);
+
+  } catch (err) {
     downloadError.textContent =
-      "Please enter a valid HTTPS video URL.";
+      "Unable to download video. Please try again.";
+  } finally {
+    downloadButton.disabled = false;
+    downloadButton.textContent = "Download Video";
   }
 }
 
@@ -153,3 +151,4 @@ downloadURL.addEventListener("keydown", function(event) {
     downloadVideo();
   }
 });
+
