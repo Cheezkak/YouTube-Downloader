@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="YouTube Download - A clean classroom video resource hub.">
+  <title>YouTube Download</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="logo">
+    <span class="logo-icon">▶</span>
+    YouTube Download
+  </div>
+  <span class="security">✓ Clean & Secure</span>
+</header>
+
+<main class="container">
+
+  <div class="hero-icon">▶</div>
+
+  <h1>Your Video Resource Hub</h1>
+
+  <p class="subtitle">
+    Preview YouTube videos and access authorized video resources.
+  </p>
+
+  <section class="card">
+
+    <label for="videoURL">Paste a YouTube video URL</label>
+
+    <div class="input-group">
+      <input
+        type="url"
+        id="videoURL"
+        placeholder="https://www.youtube.com/watch?v=..."
+      >
+
+      <button id="findButton">Find Video</button>
+    </div>
+
+    <p id="error" class="error" role="alert"></p>
+
+  </section>
+
+  <section id="previewSection" class="card hidden">
+
+    <h2>Video Preview</h2>
+
+    <div class="video-wrapper">
+      <iframe
+        id="videoFrame"
+        title="YouTube video preview"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+        loading="lazy">
+      </iframe>
+    </div>
+
+    <a id="youtubeLink" target="_blank"
+       rel="noopener noreferrer">
+      Watch on YouTube ↗
+    </a>
+
+  </section>
+
+  <section class="card download-card">
+
+    <h2>Authorized Video Downloads</h2>
+
+    <p>
+      Have a video file that you own or have permission
+      to download? Enter its trusted download address below.
+    </p>
+
+    <input
+      type="url"
+      id="downloadURL"
+      placeholder="https://your-trusted-host.com/video.mp4"
+    >
+
+    <button id="downloadButton">
+      Open Video File
+    </button>
+
+    <p id="downloadError" class="error" role="alert"></p>
+
+  </section>
+
+  <section class="features">
+
+    <div class="feature">
+      <span>🛡️</span>
+      <h3>Clean & Secure</h3>
+      <p>No third-party advertisements.</p>
+    </div>
+
+    <div class="feature">
+      <span>🎬</span>
+      <h3>Video Preview</h3>
+      <p>Preview videos using YouTube's player.</p>
+    </div>
+
+    <div class="feature">
+      <span>📥</span>
+      <h3>Video Resources</h3>
+      <p>Access authorized video files.</p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  YouTube Download · Classroom Video Resource Hub
+  <br>
+  Respect copyright and video download permissions.
+</footer>
+
+</body>
+</html>
